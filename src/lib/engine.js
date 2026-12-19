@@ -106,10 +106,13 @@ export function estimate(input) {
   ];
   const fixedPeakCompute = sim.peakInstances * selectedVm.hourly * SYSTEM.hoursPerMonth;
   const saved = Math.max(0, fixedPeakCompute - onDemandCompute);
-  const baseInstances = Math.max(1, Math.min(...sim.required));
-  const mixedReserved = baseInstances * selectedVm.hourly * SYSTEM.hoursPerMonth * (1-RATE_CARD.reservedDiscount);
-  const mixedOnDemand = sim.provisioned.reduce((sum,n)=>sum+Math.max(0,n-baseInstances)*selectedVm.hourly,0)*30;
-  const mixedPlan = { reservedBaseInstances:baseInstances, reservedCompute:money(mixedReserved), onDemandPeakCompute:money(mixedOnDemand), totalCompute:money(mixedReserved+mixedOnDemand), total:money(mixedReserved+mixedOnDemand+storage+transfer) };
+  let mixedPlan = null;
+  for (let base = 1; base <= sim.peakInstances; base++) {
+    const reserved = base * selectedVm.hourly * SYSTEM.hoursPerMonth * (1-RATE_CARD.reservedDiscount);
+    const onDemand = sim.provisioned.reduce((sum,n)=>sum+Math.max(0,n-base)*selectedVm.hourly,0)*30;
+    const candidate = { reservedBaseInstances:base, reservedCompute:money(reserved), onDemandPeakCompute:money(onDemand), totalCompute:money(reserved+onDemand), total:money(reserved+onDemand+storage+transfer) };
+    if (!mixedPlan || candidate.total < mixedPlan.total) mixedPlan = candidate;
+  }
   const breakEven = [];
   let cloudCumulative = 0;
   for (let month=1; month<=60; month++) {
