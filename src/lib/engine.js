@@ -57,8 +57,8 @@ function simulateIaas(traffic, option) {
   const required = traffic.map(rps => Math.max(SYSTEM.minimumInstances, ceil(rps / capacityAtTarget)));
   const provisioned = [];
   required.forEach((need, hour) => {
-    const previous = hour === 0 ? SYSTEM.minimumInstances : provisioned[hour - 1];
-    provisioned.push(need > previous ? previous : Math.max(SYSTEM.minimumInstances, need));
+    const priorHourDemand = hour === 0 ? SYSTEM.minimumInstances : required[hour - 1];
+    provisioned.push(Math.max(SYSTEM.minimumInstances, Math.min(need, priorHourDemand)));
   });
   const peak = Math.max(...required);
   const fixed = traffic.map(() => peak);
