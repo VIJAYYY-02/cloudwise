@@ -6,7 +6,7 @@ const money = n => new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR
 const initial = {name:"College ERP workload",template:"College ERP",users:250,peakRps:300,storageGb:250,dataOutGb:120,needsOsControl:false,dataOnCampus:false};
 
 export default function Home(){
- const [form,setForm]=useState(initial),[traffic,setTraffic]=useState(()=>TEMPLATES["College ERP"].map(v=>Math.round(v/100*initial.peakRps)),[result,setResult]=useState(null),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false),[tab,setTab]=useState("advisor"),[scenarios,setScenarios]=useState([]),[selected,setSelected]=useState([]);
+ const [form,setForm]=useState(initial),[traffic,setTraffic]=useState(()=>TEMPLATES["College ERP"].map(v=>Math.round(v/100*initial.peakRps))),[result,setResult]=useState(null),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false),[tab,setTab]=useState("advisor"),[scenarios,setScenarios]=useState([]),[selected,setSelected]=useState([]);
  const update=(k,v)=>setForm(o=>({...o,[k]:v}));
  useEffect(()=>{setTraffic((TEMPLATES[form.template]||TEMPLATES["College ERP"]).map(v=>Math.round(v/100*Number(form.peakRps||300))));},[form.template]);
  async function calculate(){setBusy(true);setNotice("");try{const r=await fetch("/api/estimate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...form,traffic})});const d=await r.json();if(!r.ok)throw Error(d.error||"Calculation failed");setResult(d);setNotice("Estimate calculated using the official assessment parameters.");}catch(e){setNotice(e.message);}finally{setBusy(false);}}
